@@ -625,21 +625,7 @@ function pushCloud(){
   });
 }
 async function initCloud(){
-  try{
-    if(!window.claude||typeof window.claude.use!=='function')return;
-    const [user,db]=await Promise.all([window.claude.use('user'),window.claude.use('db')]);
-    if(!user||!db)return;
-    const id=await user.id();if(!id)return;
-    const ref=db.doc('data/users/'+id+'/lastro');
-    const snap=await ref.get();
-    cloud.ref=ref;
-    if(snap.exists){
-      const d=snap.data()||{};let remote=null;
-      try{remote=migrate(JSON.parse(d.json))}catch(e){}
-      if(remote&&!remote.exemplo&&(st.exemplo||(d.updatedAt||0)>=(st.updatedAt||0))){st=remote;lsSave(st);render();setSync('cloud');return}
-    }
-    pushCloud();
-  }catch(e){setSync('local')}
+  /* sem sincronização em nuvem: os dados ficam só no aparelho (localStorage) */
 }
 
 /* ---------- tela ---------- */
@@ -1553,10 +1539,6 @@ $('btn-ajustes').addEventListener('click',()=>go('ajustes'));
 
 async function exportar(){
   const data=JSON.stringify(JSON.parse(clean(st)),null,2),filename=`lastro-backup-${todayStr()}.json`;
-  try{
-    const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;
-    if(dl){await dl.save({filename,data});return}
-  }catch(err){if(err&&err.code==='declined')return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}catch(e){}
   if($('imp-txt'))$('imp-txt').value=clean(st);toast('Se o download não começar, copie o texto do campo de backup.');
 }
